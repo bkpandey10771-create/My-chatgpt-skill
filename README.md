@@ -11,7 +11,13 @@ Sirf chat karna nahi, balki AI se coding, learning, aur content creation ko fast
 - Coding, Learning aur Productivity ke liye alag-alag skills
 - Copy-paste karke direct use kar sakte ho
 - 100% Free aur Open Source
+## ✨ Skills Available
 
+1. **Coding Skill** - Code samajhna aur debug karna
+2. **Study Skill** - Kisi bhi topic ko easy me samajhna
+3. **Content Skill** - YouTube / Instagram ke liye ideas
+4. **English Skill** - Daily English seekhna
+5. **Interview Skill** - Interview ki taiyari karna
 ## 🚀 Kaise Use Kare?
 
 1. Is repo ko download / clone karo
