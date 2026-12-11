@@ -1,67 +1,41 @@
-# My ChatGPT Skill 🚀
+# My ChatGPT Skills
 
-My-chatgpt-skill ek open-source project hai jo beginners aur developers ko ChatGPT / AI tools ko real projects me sahi tarike se use karna sikhata hai.
+A beginner-friendly collection of reusable prompts for learning, coding, content creation, and everyday productivity.
 
-Sirf chat karna nahi, balki AI se coding, learning, aur content creation ko fast aur easy banana iska goal hai.
+## Available skills
 
-## ✨ Features
+| Skill | File | Purpose |
+|---|---|---|
+| Business | [skill-business.md](skill-business.md) | Beginner business ideas and planning |
+| Coding | [skill-coding.md](skill-coding.md) | Explain and debug code |
+| Content | [skill-content.md](skill-content.md) | YouTube and Instagram ideas |
+| English | [skill-english.md](skill-english.md) | Daily English vocabulary and practice |
+| Health | [skill-health.md](skill-health.md) | General daily wellness routine prompts |
+| Motivation | [skill-motivation.md](skill-motivation.md) | Daily routines and consistency |
+| Photo | [skill-photo.md](skill-photo.md) | AI photo prompt ideas |
+| Resume | [skill-resume.md](skill-resume.md) | Resume drafting |
+| Story | [skill-story.md](skill-story.md) | Short stories for children and video ideas |
+| Study | [skill-study.md](skill-study.md) | Simple explanations and quiz practice |
+| YouTube | [skill-youtube.md](skill-youtube.md) | Video scripts, hooks, and titles |
 
-- Ready-to-use ChatGPT Skills / Prompts
-- Beginners ke liye easy examples
-- Coding, Learning aur Productivity ke liye alag-alag skills
-- Copy-paste karke direct use kar sakte ho
-- 100% Free aur Open Source
-## ✨ Skills Available
+## How to use
 
-1. **Coding Skill** - Code samajhna aur debug karna
-2. **Study Skill** - Kisi bhi topic ko easy me samajhna
-3. **Content Skill** - YouTube / Instagram ke liye ideas
-4. **English Skill** - Daily English seekhna
-5. **Interview Skill** - Interview ki taiyari karna
-## 🚀 Kaise Use Kare?
+1. Open the skill that matches your task.
+2. Copy its prompt into your AI assistant.
+3. Replace example details with your actual topic or context.
+4. Review the result and verify important facts before relying on it.
 
-1. Is repo ko download / clone karo
-2. Apni need wali skill / prompt file kholo
-3. Us prompt ko ChatGPT me paste karo
-4. Apna question / topic daalo aur result dekho
+## What these files are
 
-Example:
-> "Mujhe is code ko simple language me samjhao aur mistakes batayo"
+These are prompt templates, not executable software or guaranteed expert advice. Outputs depend on the AI tool, model, and context used.
 
-## 📂 Project Structure
+## Safety and quality
 
-My-chatgpt-skill/
-- skills/ - Alag-alag ChatGPT skills
-- examples/ - Real examples
-- README.md - Project guide
+- Do not paste passwords, API keys, private documents, or other sensitive information into prompts.
+- For medical, legal, financial, or safety-critical topics, use qualified sources and professionals; these prompts are for general assistance only.
+- Check generated facts, citations, code, and recommendations before using them.
+- Keep prompts respectful and do not use them to impersonate, deceive, or harm others.
 
-## 🎯 Kis Ke Liye Hai?
+## Contributing
 
-- Students jo AI se seekhna chahte hai
-- Developers jo AI se coding fast karna chahte hai
-- Creators jo content ideas chahte hai
-- Beginners jo ChatGPT ko sahi tarike se use karna chahte hai
-
-## 🤝 Contribute Kaise Kare?
-
-1. Repo ko Fork karo
-2. Apni nayi skill add karo
-3. Pull Request bhej do
-
-Har contribution welcome hai!
-
-## 📌 Roadmap
-
-- [ ] Aur nayi skills add karna
-- [ ] Har skill ke saath example add karna
-- [ ] Hindi + English dono me guide banana
-- [ ] Community se skills collect karna
-
-## 👨‍💻 Author
-
-Made with ❤️ for Open Source Community.
-Agar project pasand aaye to Star ⭐ dena mat bhoolna!
-
-## 📄 License
-
-This project is open source and free to use for learning.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for a lightweight contribution checklist.
