@@ -36,6 +36,12 @@ These are prompt templates, not executable software or guaranteed expert advice.
 - Check generated facts, citations, code, and recommendations before using them.
 - Keep prompts respectful and do not use them to impersonate, deceive, or harm others.
 
+## Quality and examples
+
+- Use [SKILL_TEMPLATE.md](SKILL_TEMPLATE.md) when creating a new skill.
+- Review [QUALITY_CHECKLIST.md](QUALITY_CHECKLIST.md) before publishing or changing a prompt.
+- See [examples/README.md](examples/README.md) for realistic example inputs and expected output structure.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for a lightweight contribution checklist.
