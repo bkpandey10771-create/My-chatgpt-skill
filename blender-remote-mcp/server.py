@@ -61,7 +61,7 @@ def _validate_objects(objects: Any) -> list[dict[str, Any]]:
         if set(obj) - allowed_fields:
             raise ValueError("object description contains unsupported fields")
         kind = obj.get("type")
-        if kind not in allowed_types:
+        if not isinstance(kind, str) or kind not in allowed_types:
             raise ValueError(f"Unsupported object type: {kind}")
         for field, size in (("location", 3), ("scale", 3), ("rotation", 3), ("color", 4)):
             if field in obj:
