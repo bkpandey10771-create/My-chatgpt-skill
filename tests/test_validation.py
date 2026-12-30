@@ -1,10 +1,61 @@
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 SERVER_DIR = Path(__file__).resolve().parents[1] / "blender-remote-mcp"
 sys.path.insert(0, str(SERVER_DIR))
 import server  # noqa: E402
+
+
+class TaskExecutionTests(unittest.TestCase):
+    def test_run_task_removes_temporary_config_after_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            blender = Path(directory) / "blender"
+            blender.touch()
+            output = Path(directory) / "output"
+            with patch.object(server, "BLENDER", blender), patch.object(server, "OUTPUT", output), patch.object(
+                server.subprocess, "run"
+            ) as run:
+                run.return_value.stdout = "render complete"
+                run.return_value.stderr = ""
+                run.return_value.returncode = 0
+                result = server._run_task({"action": "test"})
+                config_path = Path(run.call_args.args[0][-1])
+                self.assertEqual(result, "render complete")
+                self.assertFalse(config_path.exists())
+                self.assertTrue(output.is_dir())
+
+    def test_run_task_removes_temporary_config_after_subprocess_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            blender = Path(directory) / "blender"
+            blender.touch()
+            with patch.object(server, "BLENDER", blender), patch.object(server, "OUTPUT", Path(directory) / "output"), patch.object(
+                server.subprocess, "run", side_effect=OSError("process failed")
+            ) as run:
+                with self.assertRaisesRegex(OSError, "process failed"):
+                    server._run_task({"action": "test"})
+                config_path = Path(run.call_args.args[0][-1])
+                self.assertFalse(config_path.exists())
+
+
+class ToolInputTests(unittest.TestCase):
+    def test_starter_scene_rejects_invalid_inputs_before_running_blender(self):
+        with patch.object(server, "_run_task") as run:
+            with self.assertRaises(ValueError):
+                server.create_starter_scene(cube_count=True)
+            with self.assertRaises(ValueError):
+                server.create_starter_scene(include_sphere="false")
+            run.assert_not_called()
+
+    def test_build_scene_rejects_invalid_render_and_resolution(self):
+        with patch.object(server, "_run_task") as run:
+            with self.assertRaises(ValueError):
+                server.build_blender_scene("Test", [{"type": "cube"}], render="false")
+            with self.assertRaises(ValueError):
+                server.build_blender_scene("Test", [{"type": "cube"}], resolution=True)
+            run.assert_not_called()
 
 
 class AuthenticationTests(unittest.TestCase):
