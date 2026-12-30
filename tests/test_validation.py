@@ -97,6 +97,8 @@ class SceneValidationTests(unittest.TestCase):
         invalid = (
             [None],
             [{"type": "unknown"}],
+            [{"type": ["cube"]}],
+            [{"type": {"kind": "cube"}}],
             [{"type": "cube", "location": [0, float("nan"), 0]}],
             [{"type": "cube", "scale": [1, True, 1]}],
             [{"type": "cube", "color": [0, 0, 0, 2]}],
