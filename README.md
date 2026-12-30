@@ -12,7 +12,7 @@ The repository is evolving. Some components are documentation or prompt guides; 
 | `skills/polyhaven-assets/` | Instructions for finding and using Poly Haven assets | Guide; requires tools/API access in the host environment |
 | `docs/BLENDER-CODESPACE-SETUP.md` | Blender Codespaces setup and recovery notes | Environment-specific notes |
 | `scripts/install-blender-5.3.0.sh` | Installs the pinned Blender archive in a Linux Codespace | Linux x86_64 only |
-| `skill-*.md` | Short prompt/skill experiments | Prompt resources |
+| `skill-*.md` | Beginner prompt resources for business, coding, content, English, health, motivation, photos, resumes, stories, study, and YouTube | Prompt resources; see the [English skill](skill-english.md) as one example |
 | `claude-3d-animated-shorts-main.zip` | Source archive retained for the animation workflow | Review its upstream license before redistribution |
 
 ## Blender Remote MCP
