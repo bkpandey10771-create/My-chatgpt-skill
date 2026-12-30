@@ -18,6 +18,8 @@ The repository is evolving. Some components are documentation or prompt guides; 
 
 ## Blender Remote MCP
 
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the request flow, security boundaries, and validation levels.
+
 The server exposes a limited set of tools that run Blender in background mode:
 
 - `blender_status`
@@ -76,7 +78,7 @@ The GitHub Actions workflow runs Python syntax checks, dependency checks, unit t
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Small, reproducible changes with clear validation are preferred.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Small, reproducible changes with clear validation are preferred. GitHub issue forms are available for [bug reports](.github/ISSUE_TEMPLATE/bug_report.yml) and [feature requests](.github/ISSUE_TEMPLATE/feature_request.yml).
 
 ## Security
 
