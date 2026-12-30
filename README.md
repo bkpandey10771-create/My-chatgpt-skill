@@ -84,4 +84,4 @@ For security-sensitive reports, follow [SECURITY.md](SECURITY.md). Do not publis
 
 ## License and third-party materials
 
-Original source files are available under the repository's declared license where applicable. Third-party archives, assets, trademarks, and upstream materials may have separate terms. Check their original license before redistributing or modifying them. Poly Haven assets remain subject to Poly Haven's terms and attribution requirements.
+Check the repository license and any file-specific notices before reusing or redistributing material. Third-party archives, assets, trademarks, and upstream materials may have separate terms. Poly Haven assets remain subject to Poly Haven's terms and attribution requirements.
