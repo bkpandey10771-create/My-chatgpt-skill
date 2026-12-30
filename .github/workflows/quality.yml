@@ -35,4 +35,4 @@ jobs:
 
       - name: Lint Markdown
         run: |
-          npx --yes markdownlint-cli2             "**/*.md"             "#node_modules"             "#.venv"
+          npx --yes markdownlint-cli2@0.18.1             "**/*.md"             "#node_modules"             "#.venv"
