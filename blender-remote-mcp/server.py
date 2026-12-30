@@ -10,7 +10,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse, PlainTextResponse
+from starlette.responses import JSONResponse
 from starlette.routing import Route
 import uvicorn
 
@@ -39,11 +39,8 @@ def _run_task(payload: dict[str, Any], timeout: int = 180) -> str:
         result = subprocess.run(
             [str(BLENDER), "--background", "--factory-startup",
              "--python", str(SCRIPT_FILE), "--", str(config_path)],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
+            cwd=str(ROOT), capture_output=True, text=True,
+            timeout=timeout, check=False,
         )
         output = (result.stdout or "") + (result.stderr or "")
         if result.returncode != 0:
@@ -69,18 +66,44 @@ def blender_status() -> str:
 def create_starter_scene(scene_name: str = "Claude Starter Scene",
                          cube_count: int = 3,
                          include_sphere: bool = True) -> str:
-    """Create a simple, safe starter 3D scene and save it as output/scene.blend."""
+    """Create a simple starter scene and save output/scene.blend."""
     if not 1 <= cube_count <= 10:
         raise ValueError("cube_count must be between 1 and 10")
     if len(scene_name) > 80:
         raise ValueError("scene_name must be 80 characters or fewer")
     return _run_task({
-        "action": "create_scene",
-        "scene_name": scene_name,
-        "cube_count": cube_count,
-        "include_sphere": bool(include_sphere),
+        "action": "create_scene", "scene_name": scene_name,
+        "cube_count": cube_count, "include_sphere": bool(include_sphere),
         "output_dir": str(OUTPUT),
     })
+
+
+@mcp.tool()
+def build_blender_scene(scene_name: str, objects: list[dict[str, Any]],
+                        render: bool = True, resolution: int = 720) -> str:
+    """Build a custom Blender scene from structured primitive/object descriptions, assign materials, add camera and lights, save a .blend file, and optionally render a PNG. Object types: cube, sphere, cylinder, cone, torus, monkey, plane, text. Each object may include name, location [x,y,z], scale [x,y,z], rotation [x,y,z] in radians, and color [r,g,b,a] in 0..1."""
+    if not scene_name.strip() or len(scene_name) > 80:
+        raise ValueError("scene_name must be 1-80 characters")
+    if not 1 <= len(objects) <= 50:
+        raise ValueError("objects must contain between 1 and 50 items")
+    if resolution not in (360, 720, 1080):
+        raise ValueError("resolution must be 360, 720, or 1080")
+    allowed = {"cube", "sphere", "cylinder", "cone", "torus", "monkey", "plane", "text"}
+    for obj in objects:
+        if obj.get("type") not in allowed:
+            raise ValueError(f"Unsupported object type: {obj.get('type')}")
+        for field, size in (("location", 3), ("scale", 3), ("rotation", 3), ("color", 4)):
+            if field in obj and (not isinstance(obj[field], list) or len(obj[field]) != size):
+                raise ValueError(f"{field} must be a list of {size} numbers")
+        if "color" in obj and any(not 0 <= float(v) <= 1 for v in obj["color"]):
+            raise ValueError("color components must be between 0 and 1")
+        if len(str(obj.get("name", ""))) > 80:
+            raise ValueError("object names must be 80 characters or fewer")
+    return _run_task({
+        "action": "build_scene", "scene_name": scene_name,
+        "objects": objects, "render": bool(render), "resolution": resolution,
+        "output_dir": str(OUTPUT),
+    }, timeout=300)
 
 
 @mcp.tool()
@@ -89,8 +112,7 @@ def render_saved_scene(resolution: int = 720) -> str:
     if resolution not in (360, 720, 1080):
         raise ValueError("resolution must be 360, 720, or 1080")
     return _run_task({
-        "action": "render_scene",
-        "resolution": resolution,
+        "action": "render_scene", "resolution": resolution,
         "output_dir": str(OUTPUT),
     }, timeout=300)
 
@@ -127,7 +149,5 @@ app.router.routes.append(Route("/health", health, methods=["GET"]))
 
 if __name__ == "__main__":
     if not TOKEN_FILE.is_file():
-        raise SystemExit(
-            f"Create a private bearer token file first: {TOKEN_FILE}"
-        )
+        raise SystemExit(f"Create a private bearer token file first: {TOKEN_FILE}")
     uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
