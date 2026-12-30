@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import json
 import math
 import os
@@ -25,6 +26,13 @@ TOKEN_FILE = Path.home() / ".config/blender-mcp/token"
 SCRIPT_FILE = Path(__file__).with_name("blender_task.py")
 
 mcp = FastMCP("Blender Remote", stateless_http=True, json_response=True)
+
+
+def _is_authorized(expected: str, supplied: str) -> bool:
+    """Compare a bearer credential without ordinary early-exit string equality."""
+    if not expected:
+        return False
+    return hmac.compare_digest(supplied, f"Bearer {expected}")
 
 def _validate_scene_name(scene_name: Any) -> str:
     if not isinstance(scene_name, str) or not scene_name.strip() or len(scene_name) > 80:
@@ -156,7 +164,7 @@ class ApiKeyMiddleware(BaseHTTPMiddleware):
         except OSError:
             return JSONResponse({"error": "server token is not configured"}, status_code=503)
         supplied = request.headers.get("authorization", "")
-        if not expected or supplied != f"Bearer {expected}":
+        if not _is_authorized(expected, supplied):
             return JSONResponse({"error": "unauthorized"}, status_code=401)
         return await call_next(request)
 
