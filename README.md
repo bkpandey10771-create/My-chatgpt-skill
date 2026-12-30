@@ -1,67 +1,86 @@
-# My ChatGPT Skill 🚀
+# My ChatGPT Skill
 
-My-chatgpt-skill ek open-source project hai jo beginners aur developers ko ChatGPT / AI tools ko real projects me sahi tarike se use karna sikhata hai.
+An open-source collection of practical AI prompts and workflow experiments, including a small authenticated Blender Remote MCP server and a Poly Haven asset workflow guide.
 
-Sirf chat karna nahi, balki AI se coding, learning, aur content creation ko fast aur easy banana iska goal hai.
+The repository is evolving. Some components are documentation or prompt guides; they are not standalone hosted services.
 
-## ✨ Features
+## What's included
 
-- Ready-to-use ChatGPT Skills / Prompts
-- Beginners ke liye easy examples
-- Coding, Learning aur Productivity ke liye alag-alag skills
-- Copy-paste karke direct use kar sakte ho
-- 100% Free aur Open Source
-## ✨ Skills Available
+| Path | Purpose | Status |
+| --- | --- | --- |
+| `blender-remote-mcp/` | Authenticated MCP server with fixed Blender scene tools | Experimental; test in a disposable Codespace first |
+| `skills/polyhaven-assets/` | Instructions for finding and using Poly Haven assets | Guide; requires tools/API access in the host environment |
+| `docs/BLENDER-CODESPACE-SETUP.md` | Blender Codespaces setup and recovery notes | Environment-specific notes |
+| `scripts/install-blender-5.3.0.sh` | Installs the pinned Blender archive in a Linux Codespace | Linux x86_64 only |
+| `skill-*.md` | Short prompt/skill experiments | Prompt resources |
+| `claude-3d-animated-shorts-main.zip` | Source archive retained for the animation workflow | Review its upstream license before redistribution |
 
-1. **Coding Skill** - Code samajhna aur debug karna
-2. **Study Skill** - Kisi bhi topic ko easy me samajhna
-3. **Content Skill** - YouTube / Instagram ke liye ideas
-4. **English Skill** - Daily English seekhna
-5. **Interview Skill** - Interview ki taiyari karna
-## 🚀 Kaise Use Kare?
+## Blender Remote MCP
 
-1. Is repo ko download / clone karo
-2. Apni need wali skill / prompt file kholo
-3. Us prompt ko ChatGPT me paste karo
-4. Apna question / topic daalo aur result dekho
+The server exposes a limited set of tools that run Blender in background mode:
 
-Example:
-> "Mujhe is code ko simple language me samjhao aur mistakes batayo"
+- `blender_status`
+- `create_starter_scene`
+- `build_blender_scene`
+- `render_saved_scene`
+- `list_blender_outputs`
 
-## 📂 Project Structure
+It does not intentionally expose arbitrary shell or Python execution. It is experimental and is not a production service.
 
-My-chatgpt-skill/
-- skills/ - Alag-alag ChatGPT skills
-- examples/ - Real examples
-- README.md - Project guide
+### Requirements
 
-## 🎯 Kis Ke Liye Hai?
+- Linux x86_64 environment such as GitHub Codespaces
+- Python 3.10+
+- Blender 5.3.0 at the default path, or set `BLENDER_BIN`
+- A private bearer token file at `~/.config/blender-mcp/token`
 
-- Students jo AI se seekhna chahte hai
-- Developers jo AI se coding fast karna chahte hai
-- Creators jo content ideas chahte hai
-- Beginners jo ChatGPT ko sahi tarike se use karna chahte hai
+### Install
 
-## 🤝 Contribute Kaise Kare?
+From the repository root:
 
-1. Repo ko Fork karo
-2. Apni nayi skill add karo
-3. Pull Request bhej do
+```bash
+python3 -m venv .venv-mcp
+source .venv-mcp/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r blender-remote-mcp/requirements.txt
+mkdir -p "$HOME/.config/blender-mcp"
+python3 -c 'import secrets,pathlib; p=pathlib.Path.home()/".config/blender-mcp/token"; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(secrets.token_urlsafe(32)); p.chmod(0o600); print("Token created:",p)'
+```
 
-Har contribution welcome hai!
+Set the Blender executable if it is not at the default path:
 
-## 📌 Roadmap
+```bash
+export BLENDER_BIN="$HOME/apps/blender-5.3.0-linux-x64/blender"
+python blender-remote-mcp/server.py
+```
 
-- [ ] Aur nayi skills add karna
-- [ ] Har skill ke saath example add karna
-- [ ] Hindi + English dono me guide banana
-- [ ] Community se skills collect karna
+The server listens on port 8000. The `/health` endpoint is intentionally unauthenticated and reports only service status. The MCP endpoint requires a bearer token.
 
-## 👨‍💻 Author
+**Security:** Never commit the token, paste it into public issues, or expose the MCP port without authentication. Use a private Codespaces port while testing. Before connecting any cloud client, verify the authentication and HTTPS setup independently. Stop the server when it is not needed.
 
-Made with ❤️ for Open Source Community.
-Agar project pasand aaye to Star ⭐ dena mat bhoolna!
+## Poly Haven asset guide
 
-## 📄 License
+See [skills/polyhaven-assets/SKILL.md](skills/polyhaven-assets/SKILL.md). It describes a live-catalog workflow and does not bundle the Poly Haven catalog or grant network/filesystem permissions by itself.
 
-This project is open source and free to use for learning.
+## Development checks
+
+Install the MCP dependencies and run:
+
+```bash
+python -m compileall -q blender-remote-mcp
+python -m pip check
+```
+
+The GitHub Actions workflow runs Python syntax/dependency checks and Markdown lint on pull requests and pushes.
+
+## Contributing
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Small, reproducible changes with clear validation are preferred.
+
+## Security
+
+For security-sensitive reports, follow [SECURITY.md](SECURITY.md). Do not publish secrets or live endpoint credentials in an issue.
+
+## License and third-party materials
+
+Original source files are available under the repository's declared license where applicable. Third-party archives, assets, trademarks, and upstream materials may have separate terms. Check their original license before redistributing or modifying them. Poly Haven assets remain subject to Poly Haven's terms and attribution requirements.
