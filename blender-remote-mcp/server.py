@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 import tempfile
@@ -24,6 +25,40 @@ TOKEN_FILE = Path.home() / ".config/blender-mcp/token"
 SCRIPT_FILE = Path(__file__).with_name("blender_task.py")
 
 mcp = FastMCP("Blender Remote", stateless_http=True, json_response=True)
+
+def _validate_scene_name(scene_name: Any) -> str:
+    if not isinstance(scene_name, str) or not scene_name.strip() or len(scene_name) > 80:
+        raise ValueError("scene_name must be 1-80 non-whitespace characters")
+    return scene_name
+
+def _validate_resolution(resolution: Any) -> int:
+    if isinstance(resolution, bool) or not isinstance(resolution, int) or resolution not in (360, 720, 1080):
+        raise ValueError("resolution must be 360, 720, or 1080")
+    return resolution
+
+def _validate_objects(objects: Any) -> list[dict[str, Any]]:
+    if not isinstance(objects, list) or not 1 <= len(objects) <= 50:
+        raise ValueError("objects must contain between 1 and 50 items")
+    allowed = {"cube", "sphere", "cylinder", "cone", "torus", "monkey", "plane", "text"}
+    for obj in objects:
+        if not isinstance(obj, dict):
+            raise ValueError("each object must be an object description")
+        if obj.get("type") not in allowed:
+            raise ValueError(f"Unsupported object type: {obj.get('type')}")
+        for field, size in (("location", 3), ("scale", 3), ("rotation", 3), ("color", 4)):
+            if field in obj:
+                values = obj[field]
+                if (not isinstance(values, list) or len(values) != size
+                        or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                               or not math.isfinite(v) for v in values)):
+                    raise ValueError(f"{field} must be a list of {size} finite numbers")
+        if "color" in obj and any(not 0 <= v <= 1 for v in obj["color"]):
+            raise ValueError("color components must be between 0 and 1")
+        if "name" in obj and (not isinstance(obj["name"], str) or len(obj["name"]) > 80):
+            raise ValueError("object names must be strings of 80 characters or fewer")
+        if "text" in obj and (not isinstance(obj["text"], str) or len(obj["text"]) > 200):
+            raise ValueError("text must be a string of 200 characters or fewer")
+    return objects
 
 
 def _run_task(payload: dict[str, Any], timeout: int = 180) -> str:
@@ -67,10 +102,9 @@ def create_starter_scene(scene_name: str = "Claude Starter Scene",
                          cube_count: int = 3,
                          include_sphere: bool = True) -> str:
     """Create a simple starter scene and save output/scene.blend."""
-    if not 1 <= cube_count <= 10:
-        raise ValueError("cube_count must be between 1 and 10")
-    if len(scene_name) > 80:
-        raise ValueError("scene_name must be 80 characters or fewer")
+    scene_name = _validate_scene_name(scene_name)
+    if isinstance(cube_count, bool) or not isinstance(cube_count, int) or not 1 <= cube_count <= 10:
+        raise ValueError("cube_count must be an integer between 1 and 10")
     return _run_task({
         "action": "create_scene", "scene_name": scene_name,
         "cube_count": cube_count, "include_sphere": bool(include_sphere),
@@ -82,23 +116,9 @@ def create_starter_scene(scene_name: str = "Claude Starter Scene",
 def build_blender_scene(scene_name: str, objects: list[dict[str, Any]],
                         render: bool = True, resolution: int = 720) -> str:
     """Build a custom Blender scene from structured primitive/object descriptions, assign materials, add camera and lights, save a .blend file, and optionally render a PNG. Object types: cube, sphere, cylinder, cone, torus, monkey, plane, text. Each object may include name, location [x,y,z], scale [x,y,z], rotation [x,y,z] in radians, and color [r,g,b,a] in 0..1."""
-    if not scene_name.strip() or len(scene_name) > 80:
-        raise ValueError("scene_name must be 1-80 characters")
-    if not 1 <= len(objects) <= 50:
-        raise ValueError("objects must contain between 1 and 50 items")
-    if resolution not in (360, 720, 1080):
-        raise ValueError("resolution must be 360, 720, or 1080")
-    allowed = {"cube", "sphere", "cylinder", "cone", "torus", "monkey", "plane", "text"}
-    for obj in objects:
-        if obj.get("type") not in allowed:
-            raise ValueError(f"Unsupported object type: {obj.get('type')}")
-        for field, size in (("location", 3), ("scale", 3), ("rotation", 3), ("color", 4)):
-            if field in obj and (not isinstance(obj[field], list) or len(obj[field]) != size):
-                raise ValueError(f"{field} must be a list of {size} numbers")
-        if "color" in obj and any(not 0 <= float(v) <= 1 for v in obj["color"]):
-            raise ValueError("color components must be between 0 and 1")
-        if len(str(obj.get("name", ""))) > 80:
-            raise ValueError("object names must be 80 characters or fewer")
+    scene_name = _validate_scene_name(scene_name)
+    objects = _validate_objects(objects)
+    resolution = _validate_resolution(resolution)
     return _run_task({
         "action": "build_scene", "scene_name": scene_name,
         "objects": objects, "render": bool(render), "resolution": resolution,
@@ -109,8 +129,7 @@ def build_blender_scene(scene_name: str, objects: list[dict[str, Any]],
 @mcp.tool()
 def render_saved_scene(resolution: int = 720) -> str:
     """Render output/scene.blend to output/render.png. Resolution may be 360, 720, or 1080."""
-    if resolution not in (360, 720, 1080):
-        raise ValueError("resolution must be 360, 720, or 1080")
+    resolution = _validate_resolution(resolution)
     return _run_task({
         "action": "render_scene", "resolution": resolution,
         "output_dir": str(OUTPUT),
