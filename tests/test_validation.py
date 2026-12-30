@@ -1,0 +1,47 @@
+import sys
+import unittest
+from pathlib import Path
+
+SERVER_DIR = Path(__file__).resolve().parents[1] / "blender-remote-mcp"
+sys.path.insert(0, str(SERVER_DIR))
+import server  # noqa: E402
+
+
+class SceneValidationTests(unittest.TestCase):
+    def test_accepts_valid_scene_name(self):
+        self.assertEqual(server._validate_scene_name("Test scene"), "Test scene")
+
+    def test_rejects_blank_or_non_string_scene_name(self):
+        for value in ("", "   ", None, 42):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                server._validate_scene_name(value)
+
+    def test_resolution_accepts_supported_integer_values(self):
+        for value in (360, 720, 1080):
+            self.assertEqual(server._validate_resolution(value), value)
+
+    def test_resolution_rejects_bool_and_unsupported_values(self):
+        for value in (True, 480, "720", None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                server._validate_resolution(value)
+
+    def test_accepts_valid_object_description(self):
+        objects = [{"type": "cube", "location": [0, 1, 2], "color": [0.1, 0.2, 0.3, 1]}]
+        self.assertEqual(server._validate_objects(objects), objects)
+
+    def test_rejects_invalid_object_shapes_and_numeric_values(self):
+        invalid = (
+            [None],
+            [{"type": "unknown"}],
+            [{"type": "cube", "location": [0, float("nan"), 0]}],
+            [{"type": "cube", "scale": [1, True, 1]}],
+            [{"type": "cube", "color": [0, 0, 0, 2]}],
+            [{"type": "text", "text": "x" * 201}],
+        )
+        for objects in invalid:
+            with self.subTest(objects=objects), self.assertRaises(ValueError):
+                server._validate_objects(objects)
+
+
+if __name__ == "__main__":
+    unittest.main()
