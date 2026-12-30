@@ -14,7 +14,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 import uvicorn
 
-ROOT = Path("/workspaces/My-chatgpt-skill")
+ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "output"
 BLENDER = Path(os.environ.get(
     "BLENDER_BIN",
