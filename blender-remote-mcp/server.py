@@ -32,7 +32,12 @@ def _is_authorized(expected: str, supplied: str) -> bool:
     """Compare a bearer credential without ordinary early-exit string equality."""
     if not expected:
         return False
-    return hmac.compare_digest(supplied, f"Bearer {expected}")
+    try:
+        supplied_bytes = supplied.encode("utf-8")
+        expected_bytes = f"Bearer {expected}".encode("utf-8")
+    except (AttributeError, UnicodeError):
+        return False
+    return hmac.compare_digest(supplied_bytes, expected_bytes)
 
 def _validate_scene_name(scene_name: Any) -> str:
     if not isinstance(scene_name, str) or not scene_name.strip() or len(scene_name) > 80:
