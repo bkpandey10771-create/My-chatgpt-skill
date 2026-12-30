@@ -101,6 +101,7 @@ class SceneValidationTests(unittest.TestCase):
             [{"type": ["cube"]}],
             [{"type": {"kind": "cube"}}],
             [{"type": "cube", "location": [0, float("nan"), 0]}],
+            [{"type": "cube", "location": [0, 10**10000, 0]}],
             [{"type": "cube", "scale": [1, True, 1]}],
             [{"type": "cube", "color": [0, 0, 0, 2]}],
             [{"type": "text", "text": "x" * 201}],
