@@ -55,6 +55,15 @@ def _validate_boolean(value: Any, field: str) -> bool:
     return value
 
 
+def _is_finite_number(value: Any) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError):
+        return False
+
+
 def _validate_objects(objects: Any) -> list[dict[str, Any]]:
     if not isinstance(objects, list) or not 1 <= len(objects) <= 50:
         raise ValueError("objects must contain between 1 and 50 items")
@@ -72,8 +81,7 @@ def _validate_objects(objects: Any) -> list[dict[str, Any]]:
             if field in obj:
                 values = obj[field]
                 if (not isinstance(values, list) or len(values) != size
-                        or any(isinstance(v, bool) or not isinstance(v, (int, float))
-                               or not math.isfinite(v) for v in values)):
+                        or any(not _is_finite_number(v) for v in values)):
                     raise ValueError(f"{field} must be a list of {size} finite numbers")
                 if field == "scale" and any(not 0.001 <= abs(v) <= 1000 for v in values):
                     raise ValueError("scale components must have an absolute value from 0.001 to 1000")
