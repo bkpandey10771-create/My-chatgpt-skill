@@ -44,15 +44,25 @@ def _validate_resolution(resolution: Any) -> int:
         raise ValueError("resolution must be 360, 720, or 1080")
     return resolution
 
+def _validate_boolean(value: Any, field: str) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError(f"{field} must be a boolean")
+    return value
+
+
 def _validate_objects(objects: Any) -> list[dict[str, Any]]:
     if not isinstance(objects, list) or not 1 <= len(objects) <= 50:
         raise ValueError("objects must contain between 1 and 50 items")
-    allowed = {"cube", "sphere", "cylinder", "cone", "torus", "monkey", "plane", "text"}
+    allowed_types = {"cube", "sphere", "cylinder", "cone", "torus", "monkey", "plane", "text"}
+    allowed_fields = {"type", "name", "location", "scale", "rotation", "color", "text"}
     for obj in objects:
         if not isinstance(obj, dict):
             raise ValueError("each object must be an object description")
-        if obj.get("type") not in allowed:
-            raise ValueError(f"Unsupported object type: {obj.get('type')}")
+        if set(obj) - allowed_fields:
+            raise ValueError("object description contains unsupported fields")
+        kind = obj.get("type")
+        if kind not in allowed_types:
+            raise ValueError(f"Unsupported object type: {kind}")
         for field, size in (("location", 3), ("scale", 3), ("rotation", 3), ("color", 4)):
             if field in obj:
                 values = obj[field]
@@ -60,12 +70,21 @@ def _validate_objects(objects: Any) -> list[dict[str, Any]]:
                         or any(isinstance(v, bool) or not isinstance(v, (int, float))
                                or not math.isfinite(v) for v in values)):
                     raise ValueError(f"{field} must be a list of {size} finite numbers")
+                if field == "scale" and any(not 0.001 <= abs(v) <= 1000 for v in values):
+                    raise ValueError("scale components must have an absolute value from 0.001 to 1000")
+                if field in {"location", "rotation"} and any(abs(v) > 10000 for v in values):
+                    raise ValueError(f"{field} components must be within -10000 and 10000")
         if "color" in obj and any(not 0 <= v <= 1 for v in obj["color"]):
             raise ValueError("color components must be between 0 and 1")
-        if "name" in obj and (not isinstance(obj["name"], str) or len(obj["name"]) > 80):
-            raise ValueError("object names must be strings of 80 characters or fewer")
-        if "text" in obj and (not isinstance(obj["text"], str) or len(obj["text"]) > 200):
-            raise ValueError("text must be a string of 200 characters or fewer")
+        if "name" in obj and (
+            not isinstance(obj["name"], str) or not obj["name"].strip() or len(obj["name"]) > 80
+        ):
+            raise ValueError("object names must be 1-80 non-whitespace characters")
+        if "text" in obj:
+            if kind != "text":
+                raise ValueError("text is only valid for text objects")
+            if not isinstance(obj["text"], str) or len(obj["text"]) > 200:
+                raise ValueError("text must be a string of 200 characters or fewer")
     return objects
 
 
@@ -113,6 +132,7 @@ def create_starter_scene(scene_name: str = "Claude Starter Scene",
     scene_name = _validate_scene_name(scene_name)
     if isinstance(cube_count, bool) or not isinstance(cube_count, int) or not 1 <= cube_count <= 10:
         raise ValueError("cube_count must be an integer between 1 and 10")
+    include_sphere = _validate_boolean(include_sphere, "include_sphere")
     return _run_task({
         "action": "create_scene", "scene_name": scene_name,
         "cube_count": cube_count, "include_sphere": bool(include_sphere),
@@ -126,10 +146,11 @@ def build_blender_scene(scene_name: str, objects: list[dict[str, Any]],
     """Build a custom Blender scene from structured primitive/object descriptions, assign materials, add camera and lights, save a .blend file, and optionally render a PNG. Object types: cube, sphere, cylinder, cone, torus, monkey, plane, text. Each object may include name, location [x,y,z], scale [x,y,z], rotation [x,y,z] in radians, and color [r,g,b,a] in 0..1."""
     scene_name = _validate_scene_name(scene_name)
     objects = _validate_objects(objects)
+    render = _validate_boolean(render, "render")
     resolution = _validate_resolution(resolution)
     return _run_task({
         "action": "build_scene", "scene_name": scene_name,
-        "objects": objects, "render": bool(render), "resolution": resolution,
+        "objects": objects, "render": render, "resolution": resolution,
         "output_dir": str(OUTPUT),
     }, timeout=300)
 
