@@ -76,9 +76,15 @@ python -m pip check
 
 The GitHub Actions workflow runs Python syntax checks, dependency checks, unit tests, and Markdown lint on pull requests and pushes. For an end-to-end Blender smoke test, follow the [beta testing guide](docs/BLENDER-MCP-BETA-TESTING.md) in a private disposable environment.
 
+## Skill authoring resources
+
+- Use the [reusable skill template](docs/SKILL-TEMPLATE.md) when adding a prompt.
+- Review the [prompt quality checklist](docs/PROMPT-QUALITY-CHECKLIST.md) before publishing.
+- See [example usage](examples/README.md) for illustrative input and output structures.
+
 ## Contributing
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Small, reproducible changes with clear validation are preferred. GitHub issue forms are available for [bug reports](.github/ISSUE_TEMPLATE/bug_report.yml) and [feature requests](.github/ISSUE_TEMPLATE/feature_request.yml).
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Small, reproducible changes with clear validation are preferred. Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) and the GitHub issue forms for [bug reports](.github/ISSUE_TEMPLATE/bug_report.yml), [feature requests](.github/ISSUE_TEMPLATE/feature_request.yml), or [skill proposals](.github/ISSUE_TEMPLATE/skill_proposal.md).
 
 ## Security
 
@@ -86,6 +92,6 @@ For security-sensitive reports, follow [SECURITY.md](SECURITY.md). Do not publis
 
 ## License and third-party materials
 
-See [docs/LICENSING-STATUS.md](docs/LICENSING-STATUS.md) for the current licensing gap and required owner decision.
+See [docs/LICENSING-STATUS.md](docs/LICENSING-STATUS.md) for the scope of the repository license and the separate terms that apply to third-party materials.
 
 Check the repository license and any file-specific notices before reusing or redistributing material. Third-party archives, assets, trademarks, and upstream materials may have separate terms. Poly Haven assets remain subject to Poly Haven's terms and attribution requirements.
