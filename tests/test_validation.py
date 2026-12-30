@@ -7,6 +7,14 @@ sys.path.insert(0, str(SERVER_DIR))
 import server  # noqa: E402
 
 
+class AuthenticationTests(unittest.TestCase):
+    def test_accepts_only_the_exact_nonempty_bearer_token(self):
+        self.assertTrue(server._is_authorized("secret-token", "Bearer secret-token"))
+        self.assertFalse(server._is_authorized("secret-token", "secret-token"))
+        self.assertFalse(server._is_authorized("secret-token", "Bearer wrong-token"))
+        self.assertFalse(server._is_authorized("", "Bearer secret-token"))
+
+
 class SceneValidationTests(unittest.TestCase):
     def test_accepts_valid_scene_name(self):
         self.assertEqual(server._validate_scene_name("Test scene"), "Test scene")
