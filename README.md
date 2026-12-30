@@ -86,4 +86,6 @@ For security-sensitive reports, follow [SECURITY.md](SECURITY.md). Do not publis
 
 ## License and third-party materials
 
+See [docs/LICENSING-STATUS.md](docs/LICENSING-STATUS.md) for the current licensing gap and required owner decision.
+
 Check the repository license and any file-specific notices before reusing or redistributing material. Third-party archives, assets, trademarks, and upstream materials may have separate terms. Poly Haven assets remain subject to Poly Haven's terms and attribution requirements.
