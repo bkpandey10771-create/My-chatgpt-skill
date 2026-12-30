@@ -37,6 +37,11 @@ class SceneValidationTests(unittest.TestCase):
         objects = [{"type": "cube", "location": [0, 1, 2], "color": [0.1, 0.2, 0.3, 1]}]
         self.assertEqual(server._validate_objects(objects), objects)
 
+    def test_boolean_options_require_actual_booleans(self):
+        with self.assertRaises(ValueError):
+            server._validate_boolean("false", "render")
+        self.assertIs(server._validate_boolean(False, "render"), False)
+
     def test_rejects_invalid_object_shapes_and_numeric_values(self):
         invalid = (
             [None],
@@ -45,6 +50,11 @@ class SceneValidationTests(unittest.TestCase):
             [{"type": "cube", "scale": [1, True, 1]}],
             [{"type": "cube", "color": [0, 0, 0, 2]}],
             [{"type": "text", "text": "x" * 201}],
+            [{"type": "cube", "unexpected": "ignored"}],
+            [{"type": "cube", "scale": [1, 0, 1]}],
+            [{"type": "cube", "location": [0, 10001, 0]}],
+            [{"type": "cube", "name": "   "}],
+            [{"type": "cube", "text": "not a text object"}],
         )
         for objects in invalid:
             with self.subTest(objects=objects), self.assertRaises(ValueError):
