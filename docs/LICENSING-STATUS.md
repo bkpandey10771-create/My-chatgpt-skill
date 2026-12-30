@@ -1,15 +1,11 @@
 # Licensing status
 
-As of 2026-12-30, this repository does not contain a root `LICENSE` file.
+The original repository material authored by the maintainer is released under the MIT License in the root `LICENSE` file.
 
-That means users should not assume that the repository's original material is licensed for reuse, modification, or redistribution. A public GitHub repository is not automatically an open-source-licensed project.
+The MIT License does not override third-party licenses or permissions. In particular:
 
-Before presenting this repository as fully open source or accepting outside contributions, the owner should:
+- The `claude-3d-animated-shorts-main.zip` archive is not automatically covered by the repository's MIT license. Verify its upstream license and redistribution rights before using, modifying, or redistributing it.
+- External assets, trademarks, and copied materials retain their own applicable terms.
+- Poly Haven assets remain subject to Poly Haven's terms and attribution requirements.
 
-1. Choose a license that matches the owner's intended permissions and obligations.
-2. Confirm that the owner has the rights to license every original file covered by it.
-3. Keep third-party archives, assets, and copied materials under their own applicable terms.
-4. Add clear attribution and notices where required.
-5. Review whether the animation ZIP can legally remain redistributed in this repository.
-
-No license has been selected or added by this maintenance change.
+Contributors should only submit material they have the right to license under the project's terms.
