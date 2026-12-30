@@ -64,6 +64,7 @@ class AuthenticationTests(unittest.TestCase):
         self.assertFalse(server._is_authorized("secret-token", "secret-token"))
         self.assertFalse(server._is_authorized("secret-token", "Bearer wrong-token"))
         self.assertFalse(server._is_authorized("", "Bearer secret-token"))
+        self.assertFalse(server._is_authorized("secret-token", "Bearer wrong-🔒"))
 
 
 class SceneValidationTests(unittest.TestCase):
