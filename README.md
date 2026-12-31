@@ -57,7 +57,7 @@ export BLENDER_BIN="$HOME/apps/blender-5.3.0-linux-x64/blender"
 python blender-remote-mcp/server.py
 ```
 
-The server listens on port 8000. The `/health` endpoint is intentionally unauthenticated and reports only service status. The MCP endpoint requires a bearer token.
+The server listens on port 8000 and binds to `127.0.0.1` by default. This keeps it reachable only from the same host. If a private development environment requires an externally forwarded listener, explicitly set `BLENDER_MCP_HOST=0.0.0.0` and keep the forwarded port private; do not expose it to the public internet. The `/health` endpoint is intentionally unauthenticated and reports only service status. The MCP endpoint requires a bearer token.
 
 **Security:** Never commit the token, paste it into public issues, or expose the MCP port without authentication. Use a private Codespaces port while testing. Before connecting any cloud client, verify the authentication and HTTPS setup independently. Stop the server when it is not needed.
 
