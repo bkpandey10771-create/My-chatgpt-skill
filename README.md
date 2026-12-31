@@ -8,11 +8,11 @@ The repository is evolving. Some components are documentation or prompt guides; 
 
 | Path | Purpose | Status |
 | --- | --- | --- |
-| `blender-remote-mcp/` | Authenticated MCP server with fixed Blender scene tools | Experimental; test in a disposable Codespace first |
+| `blender-remote-mcp/` | Authenticated MCP server with fixed Blender scene tools | Experimental; test in a disposable environment first |
 | `skills/polyhaven-assets/` | Instructions for finding and using Poly Haven assets | Guide; requires tools/API access in the host environment |
 | `docs/BLENDER-CODESPACE-SETUP.md` | Blender Codespaces setup and recovery notes | Environment-specific notes |
 | `docs/BLENDER-MCP-BETA-TESTING.md` | Reproducible smoke-test steps and bug-report checklist | Beta testing guide |
-| `scripts/install-blender-5.3.0.sh` | Installs the pinned Blender archive in a Linux Codespace | Linux x86_64 only |
+| `scripts/install-blender-5.3.0.sh` | Installs the pinned Blender archive in a Linux environment | Linux x86_64 only |
 | `skill-*.md` | Beginner prompt resources for business, coding, content, English, health, motivation, photos, resumes, stories, study, and YouTube | Prompt resources; see the [English skill](skill-english.md) as one example |
 | `claude-3d-animated-shorts-main.zip` | Source archive retained for the animation workflow | Review its upstream license before redistribution |
 
@@ -70,11 +70,15 @@ See [skills/polyhaven-assets/SKILL.md](skills/polyhaven-assets/SKILL.md). It des
 Install the MCP dependencies and run:
 
 ```bash
+python -m pip install -r blender-remote-mcp/requirements.txt
 python -m compileall -q blender-remote-mcp
 python -m pip check
+python -m unittest discover -s tests -v
 ```
 
-The GitHub Actions workflow runs Python syntax checks, dependency checks, unit tests, and Markdown lint on pull requests and pushes. For an end-to-end Blender smoke test, follow the [beta testing guide](docs/BLENDER-MCP-BETA-TESTING.md) in a private disposable environment.
+The GitHub Actions workflow additionally installs Blender 5.3.0 and runs two background integration tests that create scenes, save `.blend` files, and render PNG outputs. It also runs Markdown lint. The latest recorded CI run passed these checks; see the [quality workflow](https://github.com/bkpandey10771-create/My-chatgpt-skill/actions/workflows/quality.yml) for current results.
+
+For manual end-to-end validation of the MCP server tools and authentication flow, follow the [beta testing guide](docs/BLENDER-MCP-BETA-TESTING.md) in a private disposable environment. CI integration tests exercise Blender scene creation and rendering through the Python server functions; they are not a substitute for independent client-to-server MCP testing.
 
 ## Skill authoring resources
 
