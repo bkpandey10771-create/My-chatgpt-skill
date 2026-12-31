@@ -11,12 +11,18 @@ Last updated: 2026-12-30
 - Node.js: v24.22.2 (reported by the Codespace)
 - Ubuntu package Blender 4.0.2 was installed initially.
 - Official Blender Linux archive `blender-5.3.0-linux-x64.tar.xz` was downloaded and extracted under:
+
   `$HOME/apps/blender-5.3.0-linux-x64/`
+
 - Missing runtime libraries were installed: `libsm6`, `libxrender1`, `libxext6`.
 - Verified command:
+
   ```bash
+
   "$HOME/apps/blender-5.3.0-linux-x64/blender" -b --factory-startup --python-expr "import bpy; print('BLENDER_TEST_OK', bpy.app.version_string)"
+
   ```
+
 - Verified output included: `BLENDER_TEST_OK 5.3.0`.
 
 ## Important: what is and is not backed up
@@ -28,6 +34,7 @@ This file preserves the setup notes and recovery command. The Blender 5.3.0 bina
 Run:
 
 ```bash
+
 sudo apt-get update
 sudo apt-get install -y libsm6 libxrender1 libxext6
 mkdir -p "$HOME/apps"
@@ -35,6 +42,7 @@ cd /tmp
 wget -c -O blender-5.3.0-linux-x64.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
 tar -xf blender-5.3.0-linux-x64.tar.xz -C "$HOME/apps"
 "$HOME/apps/blender-5.3.0-linux-x64/blender" --version
+
 ```
 
 Then run the background test above.
