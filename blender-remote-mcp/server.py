@@ -22,6 +22,7 @@ BLENDER = Path(os.environ.get(
     "BLENDER_BIN",
     str(Path.home() / "apps/blender-5.3.0-linux-x64/blender")
 ))
+HOST = os.environ.get("BLENDER_MCP_HOST", "127.0.0.1")
 TOKEN_FILE = Path.home() / ".config/blender-mcp/token"
 SCRIPT_FILE = Path(__file__).with_name("blender_task.py")
 
@@ -215,4 +216,4 @@ app.router.routes.append(Route("/health", health, methods=["GET"]))
 if __name__ == "__main__":
     if not TOKEN_FILE.is_file():
         raise SystemExit(f"Create a private bearer token file first: {TOKEN_FILE}")
-    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
+    uvicorn.run(app, host=HOST, port=8000, log_level="info")
