@@ -34,7 +34,7 @@ Start the server in the same private environment:
 python blender-remote-mcp/server.py
 ```
 
-The default listener is port 8000. Keep the development-container port private. The unauthenticated `/health` endpoint only reports service status; MCP requests require the bearer token.
+The server listens on port 8000 and binds to `127.0.0.1` by default. For a private development container that requires a forwarded listener, explicitly set `BLENDER_MCP_HOST=0.0.0.0` before starting it, and keep the forwarded port private. Never expose the service publicly. The unauthenticated `/health` endpoint only reports service status; MCP requests require the bearer token.
 
 ## Suggested smoke-test sequence
 
