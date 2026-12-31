@@ -10,8 +10,8 @@ This repository is a collection of practical AI workflow resources. Its most sub
 2. Starlette middleware checks the bearer token stored outside the repository.
 3. FastMCP dispatches one of the explicitly registered tools.
 4. Tool functions validate their inputs before building a fixed JSON task description.
-5. The server starts the configured Blender executable in background mode with the checked-in task script.
-6. Blender writes the project scene and render outputs to the repository's ignored `output/` directory.
+5. The server starts the configured Blender executable in background mode with the checked-in task script and a temporary task configuration.
+6. Blender writes the project scene and render outputs to the configured output directory, ignored by Git.
 
 ## Security boundaries
 
@@ -20,10 +20,12 @@ This repository is a collection of practical AI workflow resources. Its most sub
 - The bearer token is read from a private file; it must never be committed or shared.
 - The service is experimental. Authentication alone does not make public internet exposure safe.
 - Use a private, disposable environment and independently configure HTTPS before any remote client connection.
+- Treat Blender and its dependencies as trusted local executables; do not run this service with untrusted filesystem access or elevated privileges.
 
 ## Validation levels
 
-- Unit tests cover input validation and temporary task-file cleanup without launching Blender.
+- Unit tests cover input validation, authentication comparison, and temporary task-file cleanup without launching Blender.
 - CI checks Python syntax, dependency consistency, unit tests, and Markdown formatting.
-- A real Blender integration test must separately verify scene creation, save, render, and output listing on a machine with the supported Blender binary installed.
-- Do not describe a unit/CI pass as proof that a Blender render integration test passed.
+- The dedicated CI integration step installs Blender 5.3.0 and runs two background end-to-end tests: starter-scene creation followed by saved-scene rendering, and custom-scene creation with rendering. Both verify that a non-empty PNG and the saved `.blend` file are produced.
+- These CI tests call the server's Python tool functions locally. They do not replace a separate manual test of the full HTTP/MCP client connection, bearer-token handling, or private network configuration.
+- Report exactly which validation level was performed; do not describe a unit-only pass as a successful Blender integration test.
