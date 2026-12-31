@@ -37,6 +37,14 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
+      - name: Install Blender and run integration tests
+        run: |
+          bash scripts/install-blender-5.3.0.sh
+          echo "BLENDER_BIN=$HOME/apps/blender-5.3.0-linux-x64/blender" >> "$GITHUB_ENV"
+
+      - name: Run Blender integration tests
+        run: python -m unittest discover -s tests -p "test_blender_integration.py" -v
+
       - name: Lint Markdown
         run: |
           npx --yes markdownlint-cli2@0.18.1             "**/*.md"             "#node_modules"             "#.venv"
