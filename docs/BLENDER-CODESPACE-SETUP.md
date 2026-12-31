@@ -36,7 +36,7 @@ Run:
 ```bash
 
 sudo apt-get update
-sudo apt-get install -y libsm6 libxrender1 libxext6
+sudo apt-get install -y libsm6 libxrender1 libxext6 libegl1 libgl1
 mkdir -p "$HOME/apps"
 cd /tmp
 wget -c -O blender-5.3.0-linux-x64.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
