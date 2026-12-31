@@ -19,6 +19,7 @@ One sentence describing the task this skill helps with.
 > 4. Explain assumptions and flag anything that needs verification.
 > 5. Invite one useful next step.
 >
+>
 > **Quality rules:** Be accurate, clear, respectful, and age-appropriate. Do not claim certainty without evidence. Do not request passwords, API keys, or unnecessary sensitive information.
 
 ## How to use
