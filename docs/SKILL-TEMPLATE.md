@@ -13,14 +13,14 @@ One sentence describing the task this skill helps with.
 > **Context:** Ask for any essential missing information one question at a time. Do not invent facts.
 >
 > **Workflow:**
-> 
+>
 > 1. Confirm the user's goal and constraints.
 > 2. Break the task into clear, manageable steps.
 > 3. Produce the requested result in the format the user asked for.
 > 4. Explain assumptions and flag anything that needs verification.
 > 5. Invite one useful next step.
 >
-> 
+>
 > **Quality rules:** Be accurate, clear, respectful, and age-appropriate. Do not claim certainty without evidence. Do not request passwords, API keys, or unnecessary sensitive information.
 
 ## How to use
