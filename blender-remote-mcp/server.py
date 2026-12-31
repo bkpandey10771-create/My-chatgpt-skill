@@ -39,15 +39,18 @@ def _is_authorized(expected: str, supplied: str) -> bool:
         return False
     return hmac.compare_digest(supplied_bytes, expected_bytes)
 
+
 def _validate_scene_name(scene_name: Any) -> str:
     if not isinstance(scene_name, str) or not scene_name.strip() or len(scene_name) > 80:
         raise ValueError("scene_name must be 1-80 non-whitespace characters")
     return scene_name
 
+
 def _validate_resolution(resolution: Any) -> int:
     if isinstance(resolution, bool) or not isinstance(resolution, int) or resolution not in (360, 720, 1080):
         raise ValueError("resolution must be 360, 720, or 1080")
     return resolution
+
 
 def _validate_boolean(value: Any, field: str) -> bool:
     if not isinstance(value, bool):
@@ -113,7 +116,8 @@ def _run_task(payload: dict[str, Any], timeout: int = 180) -> str:
     try:
         result = subprocess.run(
             [str(BLENDER), "--background", "--factory-startup",
-             "--python", str(SCRIPT_FILE), "--", str(config_path)],
+             "--python-exit-code", "1", "--python", str(SCRIPT_FILE),
+             "--", str(config_path)],
             cwd=str(ROOT), capture_output=True, text=True,
             timeout=timeout, check=False,
         )
