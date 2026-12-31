@@ -86,11 +86,19 @@ def setup_camera_and_lights(scene):
 
 
 def configure_render(scene, resolution):
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    available_engines = {item.identifier for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
+    if "BLENDER_EEVEE_NEXT" in available_engines:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in available_engines:
+        scene.render.engine = "BLENDER_EEVEE"
+    else:
+        raise RuntimeError("This Blender build does not provide a supported Eevee render engine")
     scene.render.resolution_x = 1280
     scene.render.resolution_y = int(resolution)
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("World")
     scene.world.color = (0.08, 0.08, 0.08)
     scene.render.filepath = str(out / "render.png")
 
