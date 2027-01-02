@@ -26,6 +26,7 @@ This repository is a collection of practical AI workflow resources. Its most sub
 
 - Unit tests cover input validation, authentication comparison, and temporary task-file cleanup without launching Blender.
 - CI checks Python syntax, dependency consistency, unit tests, and Markdown formatting.
-- The dedicated CI integration step installs Blender 5.3.0 and runs two background end-to-end tests: starter-scene creation followed by saved-scene rendering, and custom-scene creation with rendering. Both verify that a non-empty PNG and the saved `.blend` file are produced.
-- These CI tests call the server's Python tool functions locally. They do not replace a separate manual test of the full HTTP/MCP client connection, bearer-token handling, or private network configuration.
+- The dedicated CI integration step installs Blender 5.3.0 and runs two Blender-backed tests through the server's Python tool functions: starter-scene creation followed by saved-scene rendering, and custom-scene creation with rendering. Both verify that a non-empty PNG and the saved `.blend` file are produced.
+- CI also runs a separate MCP client integration test against a real local Streamable HTTP server. It checks that unauthenticated access is rejected, an authenticated MCP client can initialize and discover tools, and the client can call Blender tools and verify generated files.
+- These automated tests do not replace independent testing by an external user, nor do they validate remote deployment, HTTPS termination, or public-network configuration. Keep the service private.
 - Report exactly which validation level was performed; do not describe a unit-only pass as a successful Blender integration test.
