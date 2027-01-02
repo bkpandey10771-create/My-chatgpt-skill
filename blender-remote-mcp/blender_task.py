@@ -106,6 +106,7 @@ def configure_render(scene, resolution):
 if action == "create_scene":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
+    scene.name = config["scene_name"]
     configure_render(scene, 720)
     bpy.ops.mesh.primitive_plane_add(size=12, location=(0, 0, -0.6))
     bpy.context.object.name = "Ground"
@@ -125,17 +126,18 @@ if action == "create_scene":
             polygon.use_smooth = True
     setup_camera_and_lights(scene)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "scene.blend"))
-    print("SCENE_CREATED", config["scene_name"], "OBJECTS", len(scene.objects))
+    print("SCENE_CREATED", scene.name, "OBJECTS", len(scene.objects))
 
 elif action == "build_scene":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
+    scene.name = config["scene_name"]
     configure_render(scene, config["resolution"])
     for spec in config["objects"]:
         add_object(spec)
     setup_camera_and_lights(scene)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "scene.blend"))
-    print("CUSTOM_SCENE_SAVED", config["scene_name"], "OBJECTS", len(scene.objects))
+    print("CUSTOM_SCENE_SAVED", scene.name, "OBJECTS", len(scene.objects))
     if config["render"]:
         bpy.ops.render.render(write_still=True)
         print("RENDER_SAVED", out / "render.png")
