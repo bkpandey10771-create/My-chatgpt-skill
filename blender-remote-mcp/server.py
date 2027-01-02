@@ -216,8 +216,8 @@ class ApiKeyMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
         try:
             expected = _read_private_token_file(TOKEN_FILE)
-        except OSError:
-            return JSONResponse({"error": "server token is not configured"}, status_code=503)
+        except (OSError, ValueError):
+            return JSONResponse({"error": "server token is not configured or has unsafe permissions"}, status_code=503)
         supplied = request.headers.get("authorization", "")
         if not _is_authorized(expected, supplied):
             return JSONResponse({"error": "unauthorized"}, status_code=401)
