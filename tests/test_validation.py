@@ -1,3 +1,5 @@
+import os
+import stat
 import sys
 import tempfile
 import unittest
@@ -59,6 +61,31 @@ class ToolInputTests(unittest.TestCase):
 
 
 class AuthenticationTests(unittest.TestCase):
+
+    def test_private_token_file_is_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            token_file = Path(directory) / "token"
+            token_file.write_text("secret-token", encoding="utf-8")
+            if os.name == "posix":
+                token_file.chmod(0o600)
+            self.assertEqual(server._read_private_token_file(token_file), "secret-token")
+
+    @unittest.skipUnless(os.name == "posix", "POSIX permission bits are required")
+    def test_group_or_world_readable_token_file_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            token_file = Path(directory) / "token"
+            token_file.write_text("secret-token", encoding="utf-8")
+            token_file.chmod(0o644)
+            with self.assertRaises(PermissionError):
+                server._read_private_token_file(token_file)
+
+    def test_empty_token_file_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            token_file = Path(directory) / "token"
+            token_file.write_text("  ", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                server._read_private_token_file(token_file)
+
     def test_accepts_only_the_exact_nonempty_bearer_token(self):
         self.assertTrue(server._is_authorized("secret-token", "Bearer secret-token"))
         self.assertFalse(server._is_authorized("secret-token", "secret-token"))
