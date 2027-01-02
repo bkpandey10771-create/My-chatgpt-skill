@@ -4,6 +4,7 @@ import hmac
 import json
 import math
 import os
+import stat
 import subprocess
 import tempfile
 from pathlib import Path
@@ -39,6 +40,21 @@ def _is_authorized(expected: str, supplied: str) -> bool:
     except (AttributeError, UnicodeError):
         return False
     return hmac.compare_digest(supplied_bytes, expected_bytes)
+
+
+
+def _read_private_token_file(path: Path) -> str:
+    """Read the bearer token, rejecting group/world-readable POSIX files."""
+    try:
+        file_stat = path.stat()
+    except OSError:
+        raise
+    if os.name == "posix" and file_stat.st_mode & (stat.S_IRGRP | stat.S_IROTH):
+        raise PermissionError("token file permissions are too broad")
+    token = path.read_text(encoding="utf-8").strip()
+    if not token:
+        raise ValueError("token file is empty")
+    return token
 
 
 def _validate_scene_name(scene_name: Any) -> str:
@@ -199,7 +215,7 @@ class ApiKeyMiddleware(BaseHTTPMiddleware):
         if request.url.path == "/health":
             return await call_next(request)
         try:
-            expected = TOKEN_FILE.read_text(encoding="utf-8").strip()
+            expected = _read_private_token_file(TOKEN_FILE)
         except OSError:
             return JSONResponse({"error": "server token is not configured"}, status_code=503)
         supplied = request.headers.get("authorization", "")
