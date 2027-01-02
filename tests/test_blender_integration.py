@@ -26,6 +26,7 @@ class BlenderIntegrationTests(unittest.TestCase):
                     include_sphere=True,
                 )
                 self.assertIn("SCENE_CREATED", create_log)
+                self.assertIn("CI integration scene", create_log)
                 self.assertTrue((output / "scene.blend").is_file())
 
                 render_log = server.render_saved_scene(resolution=360)
@@ -48,6 +49,7 @@ class BlenderIntegrationTests(unittest.TestCase):
                     resolution=360,
                 )
                 self.assertIn("CUSTOM_SCENE_SAVED", log)
+                self.assertIn("CI custom scene", log)
                 self.assertTrue((output / "scene.blend").is_file())
                 render_file = output / "render.png"
                 self.assertTrue(render_file.is_file())
