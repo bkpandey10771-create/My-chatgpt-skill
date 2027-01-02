@@ -28,6 +28,8 @@ mkdir -p "$HOME/.config/blender-mcp"
 python3 -c 'import secrets,pathlib; p=pathlib.Path.home()/".config/blender-mcp/token"; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(secrets.token_urlsafe(32)); p.chmod(0o600)'
 ```
 
+The server also checks the token file before using it. On POSIX systems, group-readable or world-readable token files are rejected; keep the file mode at `0600`. On platforms without POSIX permission bits, this specific mode check is skipped, so protect the token using the platform's account and file-access controls. Empty or unreadable token files are rejected. The token is never included in the error response.
+
 Start the server in the same private environment:
 
 ```bash
