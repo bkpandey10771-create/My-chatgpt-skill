@@ -86,11 +86,19 @@ def setup_camera_and_lights(scene):
 
 
 def configure_render(scene, resolution):
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    available_engines = {item.identifier for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
+    if "BLENDER_EEVEE_NEXT" in available_engines:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in available_engines:
+        scene.render.engine = "BLENDER_EEVEE"
+    else:
+        raise RuntimeError("This Blender build does not provide a supported Eevee render engine")
     scene.render.resolution_x = 1280
     scene.render.resolution_y = int(resolution)
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("World")
     scene.world.color = (0.08, 0.08, 0.08)
     scene.render.filepath = str(out / "render.png")
 
@@ -98,6 +106,7 @@ def configure_render(scene, resolution):
 if action == "create_scene":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
+    scene.name = config["scene_name"]
     configure_render(scene, 720)
     bpy.ops.mesh.primitive_plane_add(size=12, location=(0, 0, -0.6))
     bpy.context.object.name = "Ground"
@@ -117,17 +126,18 @@ if action == "create_scene":
             polygon.use_smooth = True
     setup_camera_and_lights(scene)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "scene.blend"))
-    print("SCENE_CREATED", config["scene_name"], "OBJECTS", len(scene.objects))
+    print("SCENE_CREATED", scene.name, "OBJECTS", len(scene.objects))
 
 elif action == "build_scene":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
+    scene.name = config["scene_name"]
     configure_render(scene, config["resolution"])
     for spec in config["objects"]:
         add_object(spec)
     setup_camera_and_lights(scene)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "scene.blend"))
-    print("CUSTOM_SCENE_SAVED", config["scene_name"], "OBJECTS", len(scene.objects))
+    print("CUSTOM_SCENE_SAVED", scene.name, "OBJECTS", len(scene.objects))
     if config["render"]:
         bpy.ops.render.render(write_still=True)
         print("RENDER_SAVED", out / "render.png")

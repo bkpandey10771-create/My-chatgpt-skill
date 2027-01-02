@@ -10,6 +10,7 @@ description: Search, inspect, select, and retrieve Poly Haven HDRIs, PBR texture
 Use the full live Poly Haven catalog on demand: **HDRIs, PBR textures, and 3D models**. Do not rely on a small hard-coded asset list or assume the catalog is bundled in this repository.
 
 Official sources:
+
 - Website: https://polyhaven.com/
 - API documentation and terms: https://polyhaven.com/our-api
 - Public API: https://api.polyhaven.com
@@ -64,6 +65,7 @@ The API documentation is authoritative. Follow its current schema if it changes.
 ## Blender guidance
 
 When Blender access is available:
+
 - Import models using a supported returned format.
 - Build PBR materials by connecting only the maps that exist in the asset response.
 - Set color space appropriately: color/albedo maps as color data; roughness, metallic, normal, AO, and displacement maps as non-color data where appropriate.

@@ -8,7 +8,7 @@ INSTALL_ROOT="$HOME/apps"
 INSTALL_DIR="$INSTALL_ROOT/blender-${VERSION}-linux-x64"
 
 sudo apt-get update
-sudo apt-get install -y libsm6 libxrender1 libxext6
+sudo apt-get install -y libsm6 libxrender1 libxext6 libegl1 libgl1
 mkdir -p "$INSTALL_ROOT"
 cd /tmp
 wget -c -O "$ARCHIVE" "$URL"

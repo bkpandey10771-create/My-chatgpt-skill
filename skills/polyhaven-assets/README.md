@@ -22,4 +22,3 @@ This is a no-server skill/instruction pack. It does not host Poly Haven, mirror 
 - Official API repository: https://github.com/Poly-Haven/Public-API
 
 The live API is free to use, but API integrations must show a **Powered by Poly Haven** credit and send a unique User-Agent. The asset files are CC0. Always inspect the actual file list: not every asset is available in 8K or higher.
-
