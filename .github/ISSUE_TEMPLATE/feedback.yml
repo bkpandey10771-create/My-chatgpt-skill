@@ -1,0 +1,56 @@
+name: Community feedback
+description: Share what worked, what was confusing, or what should improve next.
+title: "[Feedback]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for trying the project. Please share honest feedback; you do not need to be a developer."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part did you try?
+      options:
+        - Blender Remote MCP
+        - Poly Haven asset guide
+        - ChatGPT skill / prompt resource
+        - Repository documentation
+        - I only browsed the repository
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment (if applicable)
+      description: OS, architecture, app/tool versions. Do not include secrets or private URLs.
+      placeholder: "Android / Windows / Linux / macOS, versions..."
+    validations:
+      required: false
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked well?
+      placeholder: "What was useful or easy to follow?"
+    validations:
+      required: false
+  - type: textarea
+    id: confusing
+    attributes:
+      label: What was confusing or broken?
+      placeholder: "Steps, expected result, actual result..."
+    validations:
+      required: false
+  - type: textarea
+    id: next
+    attributes:
+      label: What should we improve or build next?
+      placeholder: "One concrete idea is enough."
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have not included passwords, API keys, bearer tokens, private URLs, or personal data.
+          required: true
