@@ -178,7 +178,7 @@ class AuthenticationMiddlewareTests(unittest.IsolatedAsyncioTestCase):
     async def test_rejects_invalid_bearer_token(self):
         middleware = server.ApiKeyMiddleware(app=None)
         request = self.make_request(authorization="Bearer wrong-token")
-        with patch.object(server, "_read_private_token_file", return_value="secret-token")
+        with patch.object(server, "_read_private_token_file", return_value="secret-token"):
             response = await middleware.dispatch(request, lambda _: self.fail("request must not pass"))
         self.assertEqual(response.status_code, 401)
 
