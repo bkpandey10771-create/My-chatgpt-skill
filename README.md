@@ -1,6 +1,6 @@
 # My ChatGPT Skill
 
-[![Quality checks](https://github.com/bkpandey10771-create/My-chatgpt-skill/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/bkpandey10771-create/My-chatgpt-skill/actions/workflows/quality.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Quality checks](https://github.com/bkpandey10771-create/My-chatgpt-skill/actions/workflows/quality.yml/badge.svg?branch=oss-readiness-quality-baseline)](https://github.com/bkpandey10771-create/My-chatgpt-skill/actions/workflows/quality.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An open-source collection of practical AI prompts and workflow experiments, including a small authenticated Blender Remote MCP server and a Poly Haven asset workflow guide.
 
