@@ -188,7 +188,7 @@ class AuthenticationMiddlewareTests(unittest.IsolatedAsyncioTestCase):
         async def next_handler(_):
             from starlette.responses import Response
             return Response("ok", status_code=200)
-        with patch.object(server, "_read_private_token_file", return_value="secret-token")
+        with patch.object(server, "_read_private_token_file", return_value="secret-token"):
             response = await middleware.dispatch(request, next_handler)
         self.assertEqual(response.status_code, 200)
 
