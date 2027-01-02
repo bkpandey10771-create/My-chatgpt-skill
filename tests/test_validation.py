@@ -116,5 +116,66 @@ class SceneValidationTests(unittest.TestCase):
                 server._validate_objects(objects)
 
 
+
+class AuthenticationMiddlewareTests(unittest.IsolatedAsyncioTestCase):
+    @staticmethod
+    def make_request(path="/mcp", authorization=None):
+        headers = []
+        if authorization is not None:
+            headers.append((b"authorization", authorization.encode("utf-8")))
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "http",
+            "path": path,
+            "raw_path": path.encode("ascii"),
+            "query_string": b"",
+            "headers": headers,
+            "server": ("testserver", 80),
+            "client": ("127.0.0.1", 12345),
+        }
+        return server.Request(scope)
+
+    async def test_rejects_request_when_token_file_is_missing(self):
+        middleware = server.ApiKeyMiddleware(app=None)
+        request = self.make_request(authorization="Bearer secret-token")
+        with patch.object(server, "TOKEN_FILE") as token_file:
+            token_file.read_text.side_effect = OSError("missing")
+            response = await middleware.dispatch(request, lambda _: self.fail("request must not pass"))
+        self.assertEqual(response.status_code, 503)
+
+    async def test_rejects_invalid_bearer_token(self):
+        middleware = server.ApiKeyMiddleware(app=None)
+        request = self.make_request(authorization="Bearer wrong-token")
+        with patch.object(server, "TOKEN_FILE") as token_file:
+            token_file.read_text.return_value = "secret-token"
+            response = await middleware.dispatch(request, lambda _: self.fail("request must not pass"))
+        self.assertEqual(response.status_code, 401)
+
+    async def test_accepts_valid_bearer_token(self):
+        middleware = server.ApiKeyMiddleware(app=None)
+        request = self.make_request(authorization="Bearer secret-token")
+        async def next_handler(_):
+            from starlette.responses import Response
+            return Response("ok", status_code=200)
+        with patch.object(server, "TOKEN_FILE") as token_file:
+            token_file.read_text.return_value = "secret-token"
+            response = await middleware.dispatch(request, next_handler)
+        self.assertEqual(response.status_code, 200)
+
+    async def test_health_endpoint_bypasses_token_check(self):
+        middleware = server.ApiKeyMiddleware(app=None)
+        request = self.make_request(path="/health")
+        async def next_handler(_):
+            from starlette.responses import Response
+            return Response("ok", status_code=200)
+        with patch.object(server, "TOKEN_FILE") as token_file:
+            response = await middleware.dispatch(request, next_handler)
+            token_file.read_text.assert_not_called()
+        self.assertEqual(response.status_code, 200)
+
+
 if __name__ == "__main__":
     unittest.main()
