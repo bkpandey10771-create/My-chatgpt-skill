@@ -34,6 +34,11 @@ jobs:
       - name: Check Python dependencies
         run: python -m pip check
 
+      - name: Audit Python dependencies for known vulnerabilities
+        run: |
+          python -m pip install --disable-pip-version-check pip-audit
+          pip-audit -r blender-remote-mcp/requirements.txt
+
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
