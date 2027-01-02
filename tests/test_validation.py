@@ -83,6 +83,8 @@ class AuthenticationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             token_file = Path(directory) / "token"
             token_file.write_text("  ", encoding="utf-8")
+            if os.name == "posix":
+                token_file.chmod(0o600)
             with self.assertRaises(ValueError):
                 server._read_private_token_file(token_file)
 
@@ -168,16 +170,15 @@ class AuthenticationMiddlewareTests(unittest.IsolatedAsyncioTestCase):
     async def test_rejects_request_when_token_file_is_missing(self):
         middleware = server.ApiKeyMiddleware(app=None)
         request = self.make_request(authorization="Bearer secret-token")
-        with patch.object(server, "TOKEN_FILE") as token_file:
-            token_file.read_text.side_effect = OSError("missing")
+        with patch.object(server, "_read_private_token_file") as patcher:
+            patcher.side_effect = OSError("missing")
             response = await middleware.dispatch(request, lambda _: self.fail("request must not pass"))
         self.assertEqual(response.status_code, 503)
 
     async def test_rejects_invalid_bearer_token(self):
         middleware = server.ApiKeyMiddleware(app=None)
         request = self.make_request(authorization="Bearer wrong-token")
-        with patch.object(server, "TOKEN_FILE") as token_file:
-            token_file.read_text.return_value = "secret-token"
+        with patch.object(server, "_read_private_token_file", return_value="secret-token")
             response = await middleware.dispatch(request, lambda _: self.fail("request must not pass"))
         self.assertEqual(response.status_code, 401)
 
@@ -187,8 +188,7 @@ class AuthenticationMiddlewareTests(unittest.IsolatedAsyncioTestCase):
         async def next_handler(_):
             from starlette.responses import Response
             return Response("ok", status_code=200)
-        with patch.object(server, "TOKEN_FILE") as token_file:
-            token_file.read_text.return_value = "secret-token"
+        with patch.object(server, "_read_private_token_file", return_value="secret-token")
             response = await middleware.dispatch(request, next_handler)
         self.assertEqual(response.status_code, 200)
 
@@ -198,9 +198,9 @@ class AuthenticationMiddlewareTests(unittest.IsolatedAsyncioTestCase):
         async def next_handler(_):
             from starlette.responses import Response
             return Response("ok", status_code=200)
-        with patch.object(server, "TOKEN_FILE") as token_file:
+        with patch.object(server, "_read_private_token_file") as token_reader:
             response = await middleware.dispatch(request, next_handler)
-            token_file.read_text.assert_not_called()
+            token_reader.assert_not_called()
         self.assertEqual(response.status_code, 200)
 
 
