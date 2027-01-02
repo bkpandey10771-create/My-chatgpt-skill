@@ -88,6 +88,17 @@ For manual end-to-end validation of the MCP server tools and authentication flow
 - Review the [prompt quality checklist](docs/PROMPT-QUALITY-CHECKLIST.md) before publishing.
 - See [example usage](examples/README.md) for illustrative input and output structures.
 
+## Feedback and testing
+
+Honest feedback is welcome, including reports that something was confusing or did not work. You do not need to be an expert.
+
+- [Share general feedback](https://github.com/bkpandey10771-create/My-chatgpt-skill/issues/7) about usefulness, missing features, and documentation.
+- [Try the Blender Remote MCP beta](https://github.com/bkpandey10771-create/My-chatgpt-skill/issues/4) and report your OS, Blender version, exact tools tested, and results.
+- [Review the end-to-end MCP client test](https://github.com/bkpandey10771-create/My-chatgpt-skill/issues/5) and point out missing cases.
+- [Suggest a feature](https://github.com/bkpandey10771-create/My-chatgpt-skill/issues/new?template=feature_request.yml) or [propose a new skill](https://github.com/bkpandey10771-create/My-chatgpt-skill/issues/new?template=skill_proposal.md).
+
+Please report only what you actually tried. Never share passwords, API keys, bearer tokens, private URLs, or personal data. Stars are optional; useful, specific feedback matters more.
+
 ## Contributing
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Small, reproducible changes with clear validation are preferred. Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) and the GitHub issue forms for [bug reports](.github/ISSUE_TEMPLATE/bug_report.yml), [feature requests](.github/ISSUE_TEMPLATE/feature_request.yml), or [skill proposals](.github/ISSUE_TEMPLATE/skill_proposal.md).
